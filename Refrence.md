@@ -87,3 +87,36 @@ the functionality the library provides:
     The `create_data_holder` method is called by the runtime on initialization and should create the database/table required to save the session later.
     Finally, the `__len__` method should return the number of sessions held in the database. 
     The `DataHandler` class should be implemented for each type of data that needs to be saved. Here the `save` method should handle the saving of the data that came from the processor, and the `create_data_holder` should create the table/collection where the data needs to be saved.
+
+Additionally, the library provides interfaces for accepting labels from a user: 
+```python
+class LabelManager(ABC):
+    def __init__(self, labeling_methods):
+        self.label = None
+        self.labeling_methods = labeling_methods
+
+    @abstractmethod
+    def get_label(self, session, start_session_id):
+        ...
+
+    def ask_for_label(self):
+        label = dict()
+        for method in self.labeling_methods:
+            label.update(method.get_label())
+        return label
+
+class LabelMethod(ABC):
+    def __init__(self):
+        self.label = -1
+        self.name = "ABSTRACT"
+
+    @abstractmethod
+    def get_label(self):
+        ...
+
+```
+For the `LabelManager` class the user is responsible for implementing the `get_label` method which accepts the current session and start session id
+which can be used to create a strategy for how often the user should be asked to give a label.
+The `get_label` method is called every end of session and can decide whether to ask the user for a label or keep the last label used.
+When deciding to ask for a label use the `ask_for_label` method which uses all the labeling methods to create a finalized label and returns it.
+we can see that `LabelManager` accepts a list of `LabelMethod` for its constructions. Each `LabelMethod` implements a simple `get_label` function that needs to return a label (should be a dictionary for compatibility with updating parts of it in `ask_for_label`). There is no restriction on where the labels need to come from, for example in our implementation of the collection system we use a TCP connection to ask a UI process for the user labels. 
