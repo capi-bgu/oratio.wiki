@@ -38,7 +38,7 @@ the functionality the library provides:
     This class should implement the `process_data` method, receiving the data from the collector and session object. This method should not take long to execute as it runs between sessions, and taking too long could disrupt the data collection process. The runtime should not exceed one second, though this is hard to verify due to users having different hardware. By the end of the processing, the resulting features should be set into the `self.features` object 
     as a map of $name \rightarrow feature$.
 
-* We provide an abstraction over data preseistance in order to allow users to save the collected data in any way they choose:
+* We provide an abstraction over data persistence in order to allow users to save the collected data in any way they choose:
     ```python
     class DataHandler(ABC):
 
